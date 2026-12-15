@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>DUPAdesk — DPWH Detailed Estimate Builder · Open MSME</title>
+<meta name="description" content="A free, single-binary tool that builds a Detailed Unit Price Analysis and an abstract of bid for Philippine public-works bidding, in exact centavos, with every unit price shown with its full derivation. Ships no Blue Book constants and no OCM or profit ceilings: both are yours to load, from your own copy.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> DUPAdesk <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction &amp; contracting · Philippines</p>
+    <h1>Detailed unit price analysis and abstract of bid, in exact centavos</h1>
+    <p class="lede">Every unit price built from its own labour, equipment and material lines, with the whole derivation shown — so you can answer a bids and awards committee from the sheet. The Blue Book constants and the OCM and profit ceilings are yours to load: this tool ships neither, and will not invent them.</p>
+    <div class="who">
+      <span class="pill">PH contractors and estimators</span>
+      <span class="pill reg">DPWH Blue Book constants · RA 9184 bidding documents</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <div class="note">
+      <p><strong>Read this first.</strong> This tool ships <strong>no pay-item constants</strong> and <strong>no OCM or profit ceiling figures</strong>, and the sheets it produces are <strong>not</strong> the prescribed forms. Each of those is a deliberate refusal, explained below. If you were looking for a tool that arrives pre-loaded with the Blue Book, this is not it — and be suspicious of one that claims to be, because the number that looks authoritative and is wrong is the one that loses the bid, or wins it at a loss.</p>
+    </div>
+
+    <h2>What it does</h2>
+
+    <p>A detailed unit price analysis is a chain, and every link in it has to hold:</p>
+
+    <pre>quantity × the pay item's constants
+  → labour + equipment + materials   = DIRECT COST
+  → + OCM                            (of the base your issuance prescribes)
+  → + profit                         (of the base your issuance prescribes)
+  = total cost for the quantity
+  ÷ quantity                         = UNIT PRICE      (rounded to the centavo)
+  × quantity                         = EXTENDED AMOUNT (what goes on the bid form)
+  summed over every pay item          = THE ABSTRACT TOTAL</pre>
+
+    <p>The tool does that chain in integer centavos — never a binary float — and shows every step of it.</p>
+
+    <p><strong>Every unit price carries its full derivation.</strong> Not a figure but a line of arithmetic you can read out loud:</p>
+
+    <pre>TEST-01  Invented item for an example
+cu.m · 100 cu.m · 10 cu.m/hr → 10 hr · verified
+
+LABOUR
+  Labourer                                           2,000.00
+  Labourer x 2 x 10 hr (= 100 cu.m / 10 cu.m per hr)
+    = 20 hr x PHP 100.00/hr = PHP 2,000.00
+  Sub-total Labour                                   2,000.00
+
+MATERIALS
+  Bagged material                                   50,000.00
+  2 bag per cu.m x 100 cu.m = 200 bag
+    x PHP 250.00/bag = PHP 50,000.00
+  Sub-total Materials                               50,000.00
+
+  Direct cost                                       52,000.00
+  OCM at 10% of PHP 52,000.00                        5,200.00
+  Profit at 8% of PHP 52,000.00                      4,160.00
+  Total cost for 100 cu.m                           61,360.00
+  UNIT PRICE = PHP 61,360.00 / 100 cu.m                613.60
+  Extended   = PHP 613.60 x 100 cu.m                61,360.00</pre>
+
+    <p class="assumptions"><em>The constants in that example are invented for the example. They are not Blue Book values and the tool ships none.</em></p>
+
+    <p>A bids and awards committee can ask where a figure came from. An estimator who can only answer "the software worked it out" is an estimator in trouble; one holding that sheet is not.</p>
+
+    <p><strong>The abstract total is the sum of the extended amounts and nothing else.</strong> It is never stored, never accumulated as the estimate is edited, never carried over from an earlier version — it is re-added from the rows every time the abstract is built, and the sheet prints that re-addition beside it so you can see the two agree. A test adds the rows up independently and compares. A bid whose total is not the sum of its items is a bid rejected on sight, and it is the easiest defect in the world to ship: one stored running total that an edit forgot to update.</p>
+
+    <p><strong>Nothing is ever priced on missing data.</strong> A pay item the library cannot price carries <em>no unit price at all</em> — not ₱0.00. A nought on a bid form is an offer to do the work for nothing and you would be held to it.</p>
+
+    <p><strong>An incomplete total says so, where the total is.</strong> If one pay item could not be priced, the total reads <code>TOTAL (INCOMPLETE — 1 item not priced)</code> on the screen, in the text sheet and at the top of the spreadsheet, with the missing item named. A total quietly short by the cost of one item is how a contractor underbids a job.</p>
+
+    <h2>Who it's for</h2>
+    <p>Philippine contractors and estimators — the small and medium firms bidding barangay and municipal works, where the person pricing the bid is also the person running the site, and the DUPA gets built by hand in a spreadsheet the night before the deadline.</p>
+
+    <h2>The named rules, and the ones it refuses to guess</h2>
+
+    <h3>Why the pay-item library ships empty</h3>
+    <p>The constants behind a DUPA — how many crew-hours a cubic metre takes, how many bags go into it — come from the <strong>DPWH standard pay items and the department's cost-estimate references</strong>, which contractors know collectively as the <strong>Blue Book</strong>. They are revised.</p>
+    <p>This tool cannot verify one of them against a current issuance, so it asserts none. A plausible invented breakdown would be the worst thing it could hand you: a confident, fully derived, signed-looking DUPA that is simply wrong, and you would not find out until the bid was lost or won at a loss. <strong>An empty library you have to fill in is safe. A filled one you did not check is not.</strong></p>
+    <p>Each pay item you enter therefore carries three fields that are not optional:</p>
+    <ul>
+      <li><strong>Source</strong> — where you read the constants, in your own words.</li>
+      <li><strong>Edition</strong> — which edition or issuance that was.</li>
+      <li><strong>Verified</strong> — whether you have checked this item against that copy yourself.</li>
+    </ul>
+    <p>Source and edition are required to save an item. An unverified item can be saved and priced, but everything built on it is stamped <strong>DRAFT</strong> and the tool will not call the estimate ready. Importing a library file marks every item in it unverified whatever the file claims, because a file cannot confirm its own constants.</p>
+
+    <h3>Why the OCM and profit ceilings are yours too</h3>
+    <p>OCM and profit in Philippine public works are not a matter of what a contractor feels like charging: there are prescribed maximum percentages, and they differ by the amount of the contract, because fixed overhead does not shrink with the job. They are set by departmental issuance and they are revised, and a wrong ceiling here either gets a bid thrown out for exceeding a cap or leaves money on the table.</p>
+    <p>So the ceiling table is one you fill in, bracket by bracket, each recording the issuance you read it in. Then:</p>
+    <ul>
+      <li>A markup <strong>above</strong> the ceiling you configured is reported and <strong>blocks</strong> the estimate. It is <em>not</em> quietly reduced to the cap — a markup you did not type is one you cannot account for in front of a committee — and it is <em>not</em> quietly accepted.</li>
+      <li>If <strong>no bracket covers your contract amount</strong> — the table is empty, or has a gap — the tool says exactly that. It never reads "no ceiling found" as "no ceiling exceeded".</li>
+    </ul>
+
+    <h3>What the markups are taken of</h3>
+    <p>Both conventions are in circulation: OCM and profit each taken of the direct cost, or OCM of the direct cost and profit of the direct cost <em>plus</em> the OCM. They give different totals on the same job. The tool asserts neither — you set it from the issuance you are working to, and every sheet prints which one was used.</p>
+
+    <h3>The forms</h3>
+    <p>The DPWH prescribes forms for a detailed unit price analysis and for the abstract of bid, and bids under the <strong>Government Procurement Reform Act (Republic Act No. 9184)</strong> go in on the forms in the bidding documents the procuring entity issues. This tool could not source those prescribed layouts — not the column order, not the headings, not the signature blocks — so it does not reproduce them and does not pretend to.</p>
+    <p>What it produces is a <strong>working sheet</strong>: the same arithmetic, laid out so an estimator can read and check it, and so it can be typed onto whatever form the bidding documents actually require. Every sheet carries that notice on its face, and both layouts live in <strong>one file</strong> — <code>internal/dupa/layout.go</code> — so a column that has to move, moves once.</p>
+    <p>The tool does not use the phrase "ready for submission" anywhere. The figures may be ready; the form is yours to check.</p>
+
+    <h3>Rounding, stated once and tested</h3>
+    <p>Money is held in whole centavos; quantities in exact thousandths of their unit. Every division and percentage rounds <strong>half away from zero</strong> to the nearest centavo — ordinary commercial rounding, where 0.5 goes up. There is one rounding function in the tool and it is tested on its boundaries.</p>
+    <p>The <strong>unit price is rounded first</strong>, and the extended amount is that rounded unit price multiplied by the quantity. That is the unit-price basis, and it matters: the other basis — carry the analysis total unrounded and round only the extended amount — gives a different total across a long bill of quantities. The unit-price basis is chosen because it is the one a committee can check, by multiplying the unit price you wrote by the quantity in the bill. Where the two bases differ on an item, the tool prints the difference as a named figure rather than hiding it.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o dupadesk-dpwh-detailed-estimate-builder .
+./dupadesk-dpwh-detailed-estimate-builder
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./dupadesk-dpwh-detailed-estimate-builder -addr 127.0.0.1:8295 -data ~/bids/road-widening.json
+
+# the checks
+gofmt -l . ; go vet ./... ; go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>A worked example, start to finish</h2>
+    <ol class="steps">
+      <li><strong>Stamp the library.</strong> Under <em>Pay-item library</em>, record which references you are working from. That stamp is printed on every sheet, so a DUPA found in a drawer two years later says what it was built from.</li>
+      <li><strong>Enter one pay item.</strong> Its item number as it appears in your own copy, its unit of measure, its output per hour, and then its constants: crew and plant with their hourly rates, materials with what one unit of output consumes. Then where you read all that, and which edition.</li>
+      <li><strong>Tick it off.</strong> Check it back against the page you took it from and mark it verified. Nothing else moves an estimate out of DRAFT.</li>
+      <li><strong>Enter your ceiling brackets.</strong> Under <em>Markups &amp; ceilings</em>, the contract-amount brackets and the OCM and profit maximums each one allows, from the issuance current for your bid. Then your own OCM and profit, what they are taken of, and the contract amount the brackets are read against.</li>
+      <li><strong>Put quantities on the bill.</strong> One row per pay item, with the quantity <em>and the unit the bill of quantities states</em>. The unit travels on purpose: if the bill says cubic metres and your pay item is measured in square metres, the tool stops rather than pricing the wrong thing.</li>
+      <li><strong>Read the chain.</strong> The abstract, the total with its own re-addition beside it, and under it every unit price with its full derivation. Print it, or download the sheets as text and the abstract as a spreadsheet.</li>
+    </ol>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>The whole derivation, every time</h3>
+        <p>Each line of each cost group carries the arithmetic that produced it in words, through the subtotals and markups to the unit price on the bid form.</p>
+      </div>
+      <div class="feat">
+        <h3>Exact centavos</h3>
+        <p>Integer centavos and exact thousandths of a unit, never a binary float. One rounding function, stated on every sheet and tested on its boundaries.</p>
+      </div>
+      <div class="feat">
+        <h3>A total that reconciles</h3>
+        <p>The abstract total is re-added from the rows every time and printed beside its own re-addition. No stored running total that an edit can leave behind.</p>
+      </div>
+      <div class="feat">
+        <h3>No price on missing data</h3>
+        <p>An unloaded pay item, an impossible quantity, an hourly rate with no output per hour: each is named, and each leaves the item unpriced rather than priced at nought.</p>
+      </div>
+      <div class="feat">
+        <h3>Ceilings flagged, never clamped</h3>
+        <p>A markup over the ceiling you configured blocks the estimate and says by how much. Your figure is never silently reduced and never silently accepted.</p>
+      </div>
+      <div class="feat">
+        <h3>Unit mismatch caught</h3>
+        <p>A bill stating cubic metres against a pay item measured in square metres is a mistake worth hundreds of thousands of pesos. The tool refuses to reconcile them for you.</p>
+      </div>
+      <div class="feat">
+        <h3>DRAFT until you have checked</h3>
+        <p>Unverified constants, an unstamped library or a missing ceiling bracket all keep the estimate in DRAFT, stamped on the screen and on every printed sheet.</p>
+      </div>
+      <div class="feat">
+        <h3>Text sheets and a spreadsheet</h3>
+        <p>The abstract plus a full DUPA for every pay item as one plain-text document, and the abstract as a CSV for retyping onto a form. Both carry the notices.</p>
+      </div>
+      <div class="feat">
+        <h3>Your rates stay yours</h3>
+        <p>One JSON file, owner-readable only, written atomically. No account, no telemetry, no outbound call of any kind — on a live tender these are your most sensitive figures.</p>
+      </div>
+    </div>
+
+    <h2>Where we stopped short</h2>
+    <details class="assumptions" open>
+      <summary>Every figure this tool could have invented, and did not</summary>
+      <p><strong>Pay-item constants.</strong> None. Not one labour constant, equipment constant, material constant, output per hour or pay-item code appears anywhere in this repository. They are the operator's to own, verify and stamp.</p>
+      <p><strong>OCM and profit ceiling percentages.</strong> None. They are prescribed, they vary by contract amount, and they are revised by issuance; a percentage asserted here would be a cap somebody bid against.</p>
+      <p><strong>The contract-amount brackets themselves.</strong> None — not even the boundaries. You enter the whole table.</p>
+      <p><strong>Which base the markups are taken of.</strong> Not chosen. The tool refuses to price at all until you set it, because the two conventions give different totals and silently picking one would be a number nobody decided.</p>
+      <p><strong>The prescribed form layouts.</strong> Not reproduced. The sheets are this tool's own working layout and say so on their face, in the interface, in the README and here.</p>
+      <p><strong>Section numbers and form numbers.</strong> None. RA 9184 and the DPWH Blue Book are named because they exist; no section, no issuance number and no form number is cited anywhere, because none could be confirmed.</p>
+      <p><strong>Taxes, escalation, mobilisation, bonds and indirect costs.</strong> Outside the tool. It prices the pay items in your bill from the constants in your library, plus the OCM and profit you enter.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This is a calculation aid, not a bidding service.</strong> It submits nothing, is connected to no procuring entity, and does not make anyone eligible, compliant or responsive. Eligibility, bid security, and the technical and financial documents RA 9184 requires are outside it entirely.</p>
+      <p>It knows only what you typed in. A pay item you did not load cannot be priced; a constant typed wrongly stays wrong; a ceiling bracket you did not enter is a ceiling nothing was checked against. Confirm every constant and every ceiling with your own copy of the references and the current departmental issuances, and check the sheet layout against the bidding documents you were issued, before you act on anything here.</p>
+    </div>
+
+    <h2>Source</h2>
+    <pre>https://github.com/Sreenivas-Sadhu-Prabhakara/dupadesk-dpwh-detailed-estimate-builder</pre>
+    <p>MIT licensed. Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — free tools for micro and small businesses in India and the Philippines.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

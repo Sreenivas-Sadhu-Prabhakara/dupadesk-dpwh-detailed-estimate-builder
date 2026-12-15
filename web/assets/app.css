@@ -1,0 +1,120 @@
+/* DUPAdesk — the few components the shared kit does not carry: the standing
+   notices, the readiness panel, the derivation blocks and the flag list.
+   Everything is built from the kit's own tokens so light and dark both work. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel h4.sub2 { margin: 22px 0 4px; font-size: .9rem; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 76ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+/* the standing notices: layout and rounding, always visible */
+.standing { margin: 22px 0 0; }
+.standing .notice { margin: 0 0 8px; }
+.notice.layout { border-left-color: var(--bad); color: var(--ink-2); font-size: .86rem; }
+.notice.rounding { border-left-color: var(--tool); color: var(--ink-3); font-size: .82rem; }
+.notice.empty-library p { margin: 0 0 8px; }
+.notice.empty-library p:last-child { margin-bottom: 0; }
+
+/* readiness */
+.readiness { border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface);
+  padding: 16px 18px; margin: 14px 0 0; border-left: 3px solid var(--line-2); }
+.readiness.draft { border-left-color: var(--warn); }
+.readiness.blocked { border-left-color: var(--bad); }
+.readiness.ok { border-left-color: var(--ok); }
+.readiness .k { font-size: .74rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; margin: 0; }
+.readiness .v { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 0; line-height: 1.2; }
+.readiness.blocked .v { color: var(--bad); }
+.readiness.draft .v { color: var(--warn); }
+.readiness.ok .v { color: var(--ok); }
+.readiness ul.reasons { list-style: none; padding: 0; margin: 10px 0 0; }
+.readiness ul.reasons li { font-size: .85rem; color: var(--ink-2); padding: 8px 0; border-top: 1px solid var(--line); }
+
+/* flags */
+.flag { font-size: .86rem; border-radius: 8px; padding: 10px 13px; margin: 0 0 8px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flag.blocking { border-left: 3px solid var(--bad); color: var(--bad); }
+.flag.warning { border-left: 3px solid var(--warn); }
+.flag .code { font-family: var(--mono); font-size: .68rem; text-transform: uppercase;
+  letter-spacing: .04em; display: block; color: var(--ink-3); margin-bottom: 3px; }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.board { min-width: 760px; }
+table.board td.mono { font-family: var(--mono); font-size: .8rem; }
+table.board td.acts { white-space: nowrap; text-align: right; }
+table.board tr.unpriced td { background: color-mix(in srgb, var(--bad) 7%, transparent); }
+table.board tr.unpriced td.num { color: var(--bad); font-weight: 700; }
+table.board button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); margin-left: 4px; }
+table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
+table.board button.danger:hover { color: var(--bad); border-color: var(--bad); }
+table.board tfoot td { font-weight: 700; border-top: 2px solid var(--line-2); }
+table.board tfoot tr.incomplete td { color: var(--bad); }
+table.board tfoot tr.sub td { font-weight: 400; color: var(--ink-3); font-size: .84rem; border-top: none; }
+
+/* the derivation block under each unit price */
+.deriv { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 14px 16px; margin: 12px 0; border-top: 3px solid var(--tool); }
+.deriv > h4 { margin: 0 0 2px; font-size: .95rem; }
+.deriv .meta { font-size: .78rem; color: var(--ink-3); margin: 0 0 10px; font-family: var(--mono); }
+.deriv .grp { margin: 12px 0 0; }
+.deriv .grp > h5 { margin: 0 0 4px; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.deriv .ln { font-size: .84rem; color: var(--ink-2); padding: 6px 0; border-top: 1px solid var(--line); }
+.deriv .ln .nm { font-weight: 600; color: var(--ink); }
+.deriv .ln .amt { float: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.deriv .ln .work { display: block; font-size: .78rem; color: var(--ink-3); font-family: var(--mono);
+  margin-top: 2px; overflow-wrap: anywhere; }
+.deriv .sum { font-size: .84rem; font-weight: 700; padding: 6px 0; border-top: 1px solid var(--line-2); }
+.deriv .sum .amt { float: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.deriv .chain { margin: 14px 0 0; border-top: 1px solid var(--line-2); padding-top: 8px; }
+.deriv .chain .row { font-size: .86rem; color: var(--ink-2); padding: 4px 0; }
+.deriv .chain .row.big { font-weight: 800; color: var(--ink); font-size: .95rem; }
+.deriv .chain .row .amt { float: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.deriv .chain .row::after, .deriv .ln::after, .deriv .sum::after { content: ""; display: block; clear: both; }
+.deriv .noprice { font-size: .88rem; color: var(--bad); font-weight: 600; margin: 8px 0 0; }
+
+/* the file-picker button, styled as a button without showing the input */
+.filelabel { display: inline-flex; align-items: center; }
+.filelabel input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0;
+  overflow: hidden; clip: rect(0 0 0 0); }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.addres { border-top: 1px solid var(--line); padding-top: 14px; }
+
+/* the resource rows being edited */
+.res-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2);
+  padding: 9px 12px; margin-bottom: 8px; font-size: .86rem; color: var(--ink-2); }
+.res-row .kind { font-family: var(--mono); font-size: .7rem; text-transform: uppercase;
+  letter-spacing: .04em; color: var(--tool-text); }
+.res-row .nm2 { font-weight: 600; color: var(--ink); }
+.res-row button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 6px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); margin-left: auto; }
+.res-row button:hover { color: var(--bad); border-color: var(--bad); }
+
+#data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26ch; }
+#data-file-full { overflow-wrap: anywhere; font-family: var(--mono); font-size: .78rem; }
+
+@media (max-width: 680px) {
+  .row2, .row3 { grid-template-columns: 1fr; }
+  #data-file { display: none; }
+  .brand .tag { display: none; }
+}
+
+@media print {
+  .tabs, .flash, .btnrow, .readiness, .addres, .filelabel { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+  .panel p.hint, .hero .lede, .hero .who { display: none; }
+  .deriv { break-inside: avoid; }
+  /* the layout notice must survive onto paper */
+  .standing { display: block; }
+}

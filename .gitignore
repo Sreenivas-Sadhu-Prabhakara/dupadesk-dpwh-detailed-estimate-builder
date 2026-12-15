@@ -1,0 +1,20 @@
+# the built binary
+/dupadesk-dpwh-detailed-estimate-builder
+/dupadesk-dpwh-detailed-estimate-builder.exe
+
+# the estimator's own data: their pay-item constants, their estimates, their prices
+*-data.json
+*-data.json.tmp-*
+dupa.txt
+abstract-of-bid.csv
+pay-items.json
+
+# scratch space for test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

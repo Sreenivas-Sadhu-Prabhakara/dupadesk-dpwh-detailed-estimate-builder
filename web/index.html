@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>DUPAdesk — DPWH Detailed Estimate Builder · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> DUPAdesk <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your desk is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction &amp; contracting · Philippines</p>
+    <h1>Detailed unit price analysis and abstract of bid</h1>
+    <p class="lede">Every unit price built from its own labour, equipment and material lines, in exact centavos, with the whole derivation shown — so you can answer a bids and awards committee from the sheet. The pay-item constants and the OCM and profit ceilings are yours to load: this tool ships neither, and will not invent them.</p>
+    <div class="who">
+      <span class="pill">PH contractors and estimators</span>
+      <span class="pill reg">DPWH Blue Book constants · RA 9184 bidding documents</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <!-- the three standing statements, on the tool's own face and not only in the README -->
+  <section class="standing" id="standing">
+    <p class="notice layout" id="notice-layout"></p>
+    <p class="notice rounding" id="notice-rounding"></p>
+  </section>
+
+  <section class="readiness" id="readiness">
+    <p class="k">Can this estimate go out?</p>
+    <p class="v" id="ready-verdict">Loading…</p>
+    <ul class="reasons" id="ready-reasons"></ul>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="abstract" aria-pressed="true">Abstract of bid</button>
+    <button type="button" data-tab="bill" aria-pressed="false">Bill of quantities</button>
+    <button type="button" data-tab="library" aria-pressed="false">Pay-item library</button>
+    <button type="button" data-tab="markups" aria-pressed="false">Markups &amp; ceilings</button>
+    <button type="button" data-tab="project" aria-pressed="false">Project details</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── abstract of bid ───────── -->
+  <section class="card panel" id="panel-abstract">
+    <h2>Abstract of bid</h2>
+    <div class="result-primary">
+      <p class="k" id="total-label">Total</p>
+      <p class="v" id="total-value">—</p>
+      <p class="sub" id="total-sub"></p>
+    </div>
+    <div id="abstract-flags"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="abstract-table">
+        <thead>
+          <tr>
+            <th>Item</th><th>Description</th><th>Unit</th>
+            <th class="num">Quantity</th><th class="num">Unit price PHP</th><th class="num">Amount PHP</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+    <p class="empty" id="abstract-empty" hidden>No bill of quantities yet. Add pay items to your library, then put quantities against them under Bill of quantities.</p>
+
+    <h3 class="sub">Unit price derivations</h3>
+    <p class="hint">Every figure below is worked out from the lines above it. Print this with the abstract and you can account for any price in it.</p>
+    <div id="derivations"></div>
+
+    <div class="btnrow">
+      <a class="btn primary" id="dl-txt" href="/api/abstract.txt" download>Download the sheets (text)</a>
+      <a class="btn ghost" id="dl-csv" href="/api/abstract.csv" download>Download the abstract (CSV)</a>
+      <button class="btn ghost" type="button" id="print">Print</button>
+    </div>
+  </section>
+
+  <!-- ───────── bill of quantities ───────── -->
+  <section class="card panel" id="panel-bill" hidden>
+    <h2>Bill of quantities</h2>
+    <p class="hint">One row per pay item, with the quantity and the unit <em>as the bill of quantities states them</em>. The unit is carried on purpose: if the bill says cubic metres and your pay item is measured in square metres, the tool stops rather than pricing the wrong thing.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="bill-code">Pay item number</label>
+        <select id="bill-code"></select>
+      </div>
+      <div class="field">
+        <label for="bill-qty">Quantity <span class="hint">up to three decimals</span></label>
+        <div class="inp"><input type="text" id="bill-qty" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="bill-unit">Unit as the bill states it</label>
+        <div class="inp"><input type="text" id="bill-unit" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="bill-save">Put this on the bill</button>
+    </div>
+
+    <h3 class="sub">Price one item without putting it on the bill</h3>
+    <p class="hint">A quick analysis, for checking a rate before you commit to it.</p>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="bill-preview">Price it</button>
+    </div>
+    <div id="preview"></div>
+  </section>
+
+  <!-- ───────── pay-item library ───────── -->
+  <section class="card panel" id="panel-library" hidden>
+    <h2>Your pay-item library</h2>
+    <div class="notice empty-library" id="library-empty-notice" hidden>
+      <p><strong>This tool ships no pay-item constants and never will.</strong> The labour, equipment and material constants behind a DUPA come from the DPWH standard pay items and cost-estimate references — the Blue Book — and this tool cannot verify one of them against a current issuance. A plausible invented breakdown is the worst thing it could hand you: a confident, fully derived DUPA that is simply wrong, which you would not find out about until the bid was lost or won at a loss.</p>
+      <p>So the library is yours. Type the constants in from your own copy, item by item, saying for each one where you read it. An empty library is safe; a filled one you did not check is not.</p>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="lib-edition">Library edition stamp <span class="hint">printed on every sheet</span></label>
+        <div class="inp"><input type="text" id="lib-edition" autocomplete="off" placeholder="e.g. my own copy, 2nd edition"></div>
+      </div>
+      <div class="field">
+        <label for="lib-source">Where the library came from</label>
+        <div class="inp"><input type="text" id="lib-source" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="lib-save">Save the library stamp</button>
+      <a class="btn ghost" href="/api/pay-items.json" download>Export the library</a>
+      <label class="btn ghost filelabel" for="lib-import">Import a library file<input type="file" id="lib-import" accept=".json,application/json"></label>
+    </div>
+
+    <h3 class="sub">Pay items loaded</h3>
+    <div class="tablewrap">
+      <table class="breakdown board" id="library-table">
+        <thead>
+          <tr><th>Item</th><th>Description</th><th>Unit</th><th class="num">Output/hr</th><th class="num">Lines</th><th>Source</th><th>Verified</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="library-empty" hidden>Nothing loaded yet.</p>
+
+    <h3 class="sub">Add or edit a pay item</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="item-code">Item number <span class="hint">as it appears in your own copy</span></label>
+        <div class="inp"><input type="text" id="item-code" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="item-unit">Unit of measure</label>
+        <div class="inp"><input type="text" id="item-unit" autocomplete="off" placeholder="cu.m, sq.m, l.m, ea"></div>
+      </div>
+      <div class="field">
+        <label for="item-output">Output per hour <span class="hint">0 if not loaded</span></label>
+        <div class="inp"><input type="text" id="item-output" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="item-name">Description</label>
+      <div class="inp"><input type="text" id="item-name" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="item-source">Source <span class="hint">required — where did you read these constants?</span></label>
+        <div class="inp"><input type="text" id="item-source" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="item-edition">Edition or issuance <span class="hint">required</span></label>
+        <div class="inp"><input type="text" id="item-edition" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <h4 class="sub2">Constants</h4>
+    <p class="hint">Labour and equipment: how many, and the hourly rate — the hours come from the output per hour. Materials: how much goes into one unit of output, and what one of those costs.</p>
+    <div id="resource-rows"></div>
+    <div class="row3 addres">
+      <div class="field">
+        <label for="res-kind">Kind</label>
+        <select id="res-kind">
+          <option value="labour">Labour</option>
+          <option value="equipment">Equipment</option>
+          <option value="material">Material</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="res-name">Description</label>
+        <div class="inp"><input type="text" id="res-name" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="res-unit">Unit</label>
+        <div class="inp"><input type="text" id="res-unit" autocomplete="off" placeholder="hr, bag, cu.m"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="res-count">Number, or quantity per unit of output</label>
+        <div class="inp"><input type="text" id="res-count" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="res-rate">Rate PHP <span class="hint">per hour, or per unit of material</span></label>
+        <div class="inp"><input type="text" id="res-rate" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="res-add">Add this line</button>
+      <button class="btn primary" type="button" id="item-save">Save the pay item</button>
+      <button class="btn ghost" type="button" id="item-clear">Clear the form</button>
+    </div>
+  </section>
+
+  <!-- ───────── markups and ceilings ───────── -->
+  <section class="card panel" id="panel-markups" hidden>
+    <h2>OCM, profit and the ceilings they sit under</h2>
+    <div class="notice">
+      <p><strong>OCM and profit are prescribed maximums, not free parameters, and they vary by the amount of the contract.</strong> This tool ships no ceiling figures: they are set by departmental issuance and revised, and a wrong cap here either gets your bid thrown out or leaves money on the table. Enter the brackets from the issuance that is current for your bid, each one saying where you read it.</p>
+      <p>When a markup you enter is above the ceiling you configured, the tool says so and blocks the estimate. It does <strong>not</strong> reduce your figure to the cap: a markup you did not type is one you cannot account for.</p>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="mk-ocm">OCM you are applying <span class="hint">per cent</span></label>
+        <div class="inp has-suf"><input type="text" id="mk-ocm" inputmode="decimal" autocomplete="off"><span class="suf">%</span></div>
+      </div>
+      <div class="field">
+        <label for="mk-profit">Profit you are applying <span class="hint">per cent</span></label>
+        <div class="inp has-suf"><input type="text" id="mk-profit" inputmode="decimal" autocomplete="off"><span class="suf">%</span></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="mk-base">What the markups are taken of <span class="hint">both conventions are in circulation and they give different totals — set it from your own issuance</span></label>
+      <select id="mk-base">
+        <option value="">— not set —</option>
+        <option value="direct">OCM and profit both on the direct cost</option>
+        <option value="direct-plus-ocm">OCM on the direct cost, profit on direct cost + OCM</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="mk-amount">Contract amount the ceiling bracket is read against <span class="hint">PHP — the approved budget for the contract, or whatever figure your issuance applies the brackets to</span></label>
+      <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="mk-amount" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="mk-save">Save the markups</button>
+    </div>
+
+    <h3 class="sub">Your ceiling table</h3>
+    <div class="tablewrap">
+      <table class="breakdown board" id="ceiling-table">
+        <thead><tr><th>Contract amount up to PHP</th><th class="num">OCM ceiling</th><th class="num">Profit ceiling</th><th>Issuance</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="ceiling-empty" hidden>No brackets entered. Until there is at least one, nothing is checked — and the tool will say so rather than reporting your markups as within the cap.</p>
+
+    <div class="row3">
+      <div class="field">
+        <label for="cl-upto">Up to PHP <span class="hint">0 for the open top bracket</span></label>
+        <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="cl-upto" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="cl-ocm">OCM ceiling %</label>
+        <div class="inp has-suf"><input type="text" id="cl-ocm" inputmode="decimal" autocomplete="off"><span class="suf">%</span></div>
+      </div>
+      <div class="field">
+        <label for="cl-profit">Profit ceiling %</label>
+        <div class="inp has-suf"><input type="text" id="cl-profit" inputmode="decimal" autocomplete="off"><span class="suf">%</span></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="cl-source">Issuance this bracket came from <span class="hint">required</span></label>
+      <div class="inp"><input type="text" id="cl-source" autocomplete="off"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="cl-add">Add the bracket</button>
+    </div>
+  </section>
+
+  <!-- ───────── project details ───────── -->
+  <section class="card panel" id="panel-project" hidden>
+    <h2>Project details</h2>
+    <p class="hint">These appear at the head of every sheet. Nothing here is calculated with.</p>
+    <div class="field">
+      <label for="pr-project">Project</label>
+      <div class="inp"><input type="text" id="pr-project" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="pr-location">Location</label>
+        <div class="inp"><input type="text" id="pr-location" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="pr-reference">Your reference <span class="hint">bid number, project ID, whatever you file it under</span></label>
+        <div class="inp"><input type="text" id="pr-reference" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="pr-prepared">Prepared by</label>
+        <div class="inp"><input type="text" id="pr-prepared" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="pr-asof">Prices as of</label>
+        <div class="inp"><input type="text" id="pr-asof" autocomplete="off" placeholder="e.g. 15 December 2026"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="pr-save">Save the project details</button>
+    </div>
+
+    <h3 class="sub">Where your work is kept</h3>
+    <p class="hint">One JSON file, at the path shown in the top bar. It holds your pay-item constants, your rates and your live bid, which on a competitive tender are the most commercially sensitive figures your business has. It is written owner-readable only and written atomically, and nothing in this tool sends it anywhere. Back it up by copying that one file.</p>
+    <p class="hint" id="data-file-full"></p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
