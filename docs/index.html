@@ -120,6 +120,13 @@ MATERIALS
     <h3>The forms</h3>
     <p>The DPWH prescribes forms for a detailed unit price analysis and for the abstract of bid, and bids under the <strong>Government Procurement Reform Act (Republic Act No. 9184)</strong> go in on the forms in the bidding documents the procuring entity issues. This tool could not source those prescribed layouts — not the column order, not the headings, not the signature blocks — so it does not reproduce them and does not pretend to.</p>
     <p>What it produces is a <strong>working sheet</strong>: the same arithmetic, laid out so an estimator can read and check it, and so it can be typed onto whatever form the bidding documents actually require. Every sheet carries that notice on its face, and both layouts live in <strong>one file</strong> — <code>internal/dupa/layout.go</code> — so a column that has to move, moves once.</p>
+    <p>This is the notice, word for word, that appears on the tool's own face and at the head and foot of every sheet it produces:</p>
+    <pre>LAYOUT NOTICE — This sheet uses DUPAdesk's own working layout. It is
+NOT the DPWH prescribed DUPA form and NOT the prescribed abstract of
+bid. Check the column order, headings and signature blocks against the
+forms in the bidding documents your procuring entity issued under RA
+9184 before you submit anything. The arithmetic is the tool's; the form
+is yours.</pre>
     <p>The tool does not use the phrase "ready for submission" anywhere. The figures may be ready; the form is yours to check.</p>
 
     <h3>Rounding, stated once and tested</h3>
